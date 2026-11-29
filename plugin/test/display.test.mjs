@@ -52,3 +52,30 @@ test('resolveSafePosition migrates legacy pixel positions and self-heals unplugg
   assert.equal(oob.reason, 'out-of-bounds');
   assert.ok(isPositionVisible(oob, layout, primaryOnly));
 });
+
+test('resolveSafePosition preserves 150% DPI bottom-right coordinates across Win32 vs Neutralino display IDs', () => {
+  const win32List = normalizeDisplays([
+    { id: '\\\\.\\DISPLAY1', primary: true, dpiScale: 1.5, bounds: { x: 0, y: 0, w: 2560, h: 1600 }, workArea: { x: 0, y: 0, w: 2560, h: 1528 } },
+  ]);
+  const nlList = normalizeDisplays([
+    { id: 0, primary: true, dpiScale: 1.5, bounds: { x: 0, y: 0, w: 2560, h: 1600 }, workArea: { x: 0, y: 0, w: 2560, h: 1600 } },
+  ]);
+  const layout150 = { width: 264, height: 454 };
+
+  const startup = resolveSafePosition({ saved: { x: 2121, y: 1015 }, layout: layout150, displays: win32List });
+  assert.equal(startup.healed, false);
+  assert.equal(startup.x, 2121);
+  assert.equal(startup.y, 1015);
+  assert.equal(startup.anchor.displayId, '\\\\.\\DISPLAY1');
+
+  // When Neutralino reports id "0" for the same physical display, keep coordinates without triggering display-unplugged.
+  const ready = resolveSafePosition({
+    saved: { x: startup.x, y: startup.y, anchor: startup.anchor },
+    layout: layout150,
+    displays: nlList,
+  });
+  assert.equal(ready.healed, false);
+  assert.equal(ready.reason, 'display-id-migrated');
+  assert.equal(ready.x, 2121);
+  assert.equal(ready.y, 1015);
+});

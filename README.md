@@ -6,7 +6,7 @@
 
 **参考 DeepSeek Harness 官方图标设计的鲸鱼娘桌宠。** 在 Windows 桌面上陪伴你，并响应 DSH Agent 的工作状态。
 
-[GitHub 仓库](https://github.com/lemonxiny55/dsh-kurowhale-pet) · **DSH Desktop 添加插件：`dsh-kurowhale-pet@0.4.0`** · [DSH Market](https://awesome-dsh-plugin.com/p/lemonxiny55/dsh-kurowhale-pet/)
+[GitHub 仓库](https://github.com/lemonxiny55/dsh-kurowhale-pet) · **DSH Desktop 添加插件：`dsh-kurowhale-pet@0.4.1`** · [DSH Market](https://awesome-dsh-plugin.com/p/lemonxiny55/dsh-kurowhale-pet/)
 
 免费、非官方社区项目，与 DeepSeek 官方及相关创作者无关联，也未获得其背书。
 
@@ -15,16 +15,16 @@
 需要 **Windows x64、WebView2 和 DSH Desktop（`>=0.2.1-rc.3`，不设人为上限，兼容 `0.2.3-alpha.2` 及后续更新）**。
 
 1. 打开 DSH Desktop 的 **插件管理 → 添加插件**。
-2. 输入 `dsh-kurowhale-pet@0.4.0`（或历史版本 `0.3.0`），选择 **npm 官方源**，点击 **安装**。
+2. 输入 `dsh-kurowhale-pet@0.4.1`（或历史版本 `0.4.0` / `0.3.0`），选择 **npm 官方源**，点击 **安装**。
 3. 安装完成后点击 **立即启用**，再重启 DSH。
 
 首次启动会优先使用包内素材；缺失的素材和官方 Neutralino 6.9.0 运行时会从固定来源及镜像回退联网获取并逐文件校验 SHA-256。已有自定义路径、显示偏好和位置予以保留。下载或校验失败会记录错误，DSH 仍可使用。同名插件已安装时，Desktop 要求先卸载再安装，请先备份配置。
 
-**v0.4.0 发布资料：**[GitHub Release](https://github.com/lemonxiny55/dsh-kurowhale-pet/releases) · [双语发布说明](docs/RELEASE-NOTES-0.4.0.md) · [皮肤包规范](docs/SKIN-PACK.md) · [npm](https://www.npmjs.com/package/dsh-kurowhale-pet)
+**v0.4.1 发布资料：**[GitHub Release](https://github.com/lemonxiny55/dsh-kurowhale-pet/releases) · [v0.4.1 修复说明](docs/RELEASE-NOTES-0.4.1.md) · [v0.4.0 发布说明](docs/RELEASE-NOTES-0.4.0.md) · [皮肤包规范](docs/SKIN-PACK.md) · [npm](https://www.npmjs.com/package/dsh-kurowhale-pet)
 
 | 安装入口 | 操作 | 验证情况 |
 | --- | --- | --- |
-| DSH Desktop（npm） | 添加 `dsh-kurowhale-pet@0.4.0`，立即启用后重启 | 0.4.0 已通过全量 Node 单元测试、发行包测试、升级回滚测试、皮肤包校验与上游市场索引校验；Windows 桌面真机目视验收见发布清单。 |
+| DSH Desktop（npm） | 添加 `dsh-kurowhale-pet@0.4.1`，立即启用后重启 | 0.4.1 已在真实 DSH Desktop `0.2.3-alpha.2` 与 150% DPI Windows 桌面完成实机复验，并通过全量 Node 单元测试、发行包测试、升级回滚测试与皮肤包校验。 |
 | GitHub 仓库 | 在“添加插件”中输入 `https://github.com/lemonxiny55/dsh-kurowhale-pet`，启用后重启 | 历史 CLI 安装和 rc.5 重启显示已验证；GitHub 地址的添加插件界面未单独验收。 |
 | DSH Market | 插件 → 发现，搜索 KuroWhale | 0.4.0 元数据已通过上游 `buildMarketIndex` 校验（声明 `>=0.2.1-rc.3`，覆盖 `0.2.1-rc.3` 至 `0.2.3-alpha.2` 及后续更新）；线上市场目录随 npm 发布后上游扫描同步更新。 |
 

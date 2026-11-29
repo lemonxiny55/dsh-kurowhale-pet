@@ -6,7 +6,7 @@
 
 **A whale-girl desktop pet inspired by the official DeepSeek Harness icon.** KuroWhale keeps you company on Windows and reacts to DSH Agent activity.
 
-[GitHub repository](https://github.com/lemonxiny55/dsh-kurowhale-pet) · **DSH Desktop → Add plugin: `dsh-kurowhale-pet@0.4.0`** · [DSH Market](https://awesome-dsh-plugin.com/p/lemonxiny55/dsh-kurowhale-pet/)
+[GitHub repository](https://github.com/lemonxiny55/dsh-kurowhale-pet) · **DSH Desktop → Add plugin: `dsh-kurowhale-pet@0.4.1`** · [DSH Market](https://awesome-dsh-plugin.com/p/lemonxiny55/dsh-kurowhale-pet/)
 
 This is a free, unofficial community project. It is not affiliated with or endorsed by DeepSeek or the related creators.
 
@@ -15,16 +15,16 @@ This is a free, unofficial community project. It is not affiliated with or endor
 Requires **Windows x64, WebView2, and DSH Desktop (`>=0.2.1-rc.3`, without an artificial upper cap, supporting `0.2.3-alpha.2` and future updates)**.
 
 1. Open **Plugin management → Add plugin** in DSH Desktop.
-2. Enter `dsh-kurowhale-pet@0.4.0` (or previous `0.3.0`), select the **official npm registry**, and click **Install**.
+2. Enter `dsh-kurowhale-pet@0.4.1` (or previous `0.4.0` / `0.3.0`), select the **official npm registry**, and click **Install**.
 3. Click **Enable now** when installation finishes, then restart DSH.
 
 The first launch prefers bundled artwork. Missing artwork and the official Neutralino 6.9.0 runtime are downloaded from pinned sources with mirror fallback and verified with SHA-256. Existing custom paths, visibility preferences, and position are retained. Download or verification failures are logged while DSH remains usable. Desktop requires uninstalling a same-name plugin before reinstalling it; back up your configuration first.
 
-**v0.4.0 release info:** [GitHub Release](https://github.com/lemonxiny55/dsh-kurowhale-pet/releases) · [Bilingual release notes](docs/RELEASE-NOTES-0.4.0.md) · [Skin-pack spec](docs/SKIN-PACK.md) · [npm](https://www.npmjs.com/package/dsh-kurowhale-pet)
+**v0.4.1 release info:** [GitHub Release](https://github.com/lemonxiny55/dsh-kurowhale-pet/releases) · [v0.4.1 notes](docs/RELEASE-NOTES-0.4.1.md) · [v0.4.0 notes](docs/RELEASE-NOTES-0.4.0.md) · [Skin-pack spec](docs/SKIN-PACK.md) · [npm](https://www.npmjs.com/package/dsh-kurowhale-pet)
 
 | Installation entry | Action | Verification |
 | --- | --- | --- |
-| DSH Desktop (npm) | Add `dsh-kurowhale-pet@0.4.0`, enable, and restart | 0.4.0 passed the full Node unit suite, release bundle tests, upgrade/rollback test, skin-pack validation, and upstream `buildMarketIndex` catalog check; see the desktop checklist for live Windows visual sign-off. |
+| DSH Desktop (npm) | Add `dsh-kurowhale-pet@0.4.1`, enable, and restart | 0.4.1 is verified live on Windows x64 (150% DPI) with DSH Desktop `0.2.3-alpha.2`, plus the full Node unit suite, release bundle tests, upgrade/rollback test, and skin-pack validation. |
 | GitHub repository | Enter `https://github.com/lemonxiny55/dsh-kurowhale-pet` in Add plugin, enable, and restart | Previously verified via CLI and visible after rc.5 restart; GitHub URL installation through the add-plugin UI remains unverified. |
 | DSH Market | Open Plugins → Discover and search for KuroWhale | 0.4.0 metadata passed upstream `buildMarketIndex` validation (`>=0.2.1-rc.3`, covering `0.2.1-rc.3` through `0.2.3-alpha.2` and future DSH updates); catalog sync follows npm publication. |
 

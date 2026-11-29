@@ -473,7 +473,18 @@ export function apply(ctx, dependencies = {}) {
 
     const healDisplayPosition = async (rawDisplays, reasonTrigger = 'display-check') => {
       const normalized = normalizeDisplays(rawDisplays);
-      if (normalized.length) currentDisplays = normalized;
+      if (normalized.length) {
+        currentDisplays = normalized.map(nd => {
+          const prevMatch = currentDisplays.find(cd =>
+            cd.id === nd.id
+            || (cd.bounds.x === nd.bounds.x && cd.bounds.y === nd.bounds.y && cd.bounds.w === nd.bounds.w && cd.bounds.h === nd.bounds.h)
+          );
+          if (prevMatch && nd.workArea.h === nd.bounds.h && prevMatch.workArea.h < prevMatch.bounds.h) {
+            return { ...nd, workArea: { ...prevMatch.workArea } };
+          }
+          return nd;
+        });
+      }
       if (!currentDisplays.length) return false;
       const layout = computeWindowLayout(scale);
       const savedInput = { x, y, ...(positionAnchor ? { anchor: positionAnchor } : {}) };
@@ -1221,7 +1232,11 @@ export function apply(ctx, dependencies = {}) {
               if (Array.isArray(queried) && queried.length) currentDisplays = normalizeDisplays(queried);
             } catch {}
           }
-          const dshVersion = ctx?.app?.version ?? ctx?.config?.version ?? process.env.DSH_VERSION ?? 'unknown';
+          let dshVersion = process.env.DSH_VERSION ?? 'unknown';
+          try {
+            const readSvc = key => (typeof ctx?.get === 'function' ? ctx.get(key) : ctx?.[key]);
+            dshVersion = readSvc('app')?.version ?? readSvc('config')?.version ?? dshVersion;
+          } catch {}
           const recentErrors = readRecentErrors(join(directory, 'lifecycle.jsonl'), 15, [directory]);
           const report = buildDiagnosticReport({
             status: buildSummary(),

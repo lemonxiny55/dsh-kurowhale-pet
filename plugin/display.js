@@ -146,6 +146,25 @@ function positionFromAnchor(anchor, layout, display) {
   }, layout, wa);
 }
 
+function findEquivalentDisplay(anchor, list) {
+  if (!anchor || !list.length) return null;
+  const exact = anchor.displayId ? list.find(d => d.id === anchor.displayId) : null;
+  if (exact) return { display: exact, exact: true };
+  if (anchor.workArea) {
+    const byRect = list.find(d =>
+      Math.abs(d.bounds.x - anchor.workArea.x) <= 64
+      && Math.abs(d.bounds.y - anchor.workArea.y) <= 64
+      && Math.abs(d.bounds.w - anchor.workArea.w) <= 120
+      && Math.abs(d.bounds.h - anchor.workArea.h) <= 160
+    );
+    if (byRect) return { display: byRect, exact: false };
+  }
+  if (list.length === 1 && anchor.primary) {
+    return { display: list[0], exact: false };
+  }
+  return null;
+}
+
 export function resolveSafePosition({ saved = {}, layout, displays }) {
   const list = normalizeDisplays(displays);
   if (!list.length) {
@@ -159,8 +178,19 @@ export function resolveSafePosition({ saved = {}, layout, displays }) {
   const anchor = saved?.anchor && typeof saved.anchor === 'object' ? saved.anchor : null;
 
   if (anchor?.displayId) {
-    const matched = list.find(d => d.id === anchor.displayId);
-    if (matched) {
+    const equiv = findEquivalentDisplay(anchor, list);
+    if (equiv) {
+      const matched = equiv.display;
+      if (!equiv.exact && Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) {
+        const clampedExisting = clampToWorkArea({ x: saved.x, y: saved.y }, layout, matched.workArea);
+        const movedPx = Math.abs(clampedExisting.x - saved.x) > 2 || Math.abs(clampedExisting.y - saved.y) > 2;
+        return {
+          ...clampedExisting,
+          anchor: computeAnchor(clampedExisting, layout, list),
+          healed: movedPx,
+          reason: movedPx ? 'clamped-to-workarea' : 'display-id-migrated',
+        };
+      }
       const next = positionFromAnchor(anchor, layout, matched);
       const changed = !Number.isFinite(saved?.x) || !Number.isFinite(saved?.y)
         || Math.abs(next.x - saved.x) > 2 || Math.abs(next.y - saved.y) > 2;
@@ -205,14 +235,51 @@ export function resolveSafePosition({ saved = {}, layout, displays }) {
   };
 }
 
+const WIN32_DISPLAY_CS = `using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class KwMon {
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct MONITORINFOEX {
+    public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szDevice;
+  }
+  public delegate bool MonEnumProc(IntPtr hMon, IntPtr hdc, IntPtr lprc, IntPtr dwData);
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr val);
+  [DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonEnumProc cb, IntPtr data);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool GetMonitorInfoW(IntPtr hMon, ref MONITORINFOEX info);
+  [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr hMon, int dpiType, out uint dx, out uint dy);
+  public static List<object> Query() {
+    try { SetProcessDpiAwarenessContext(new IntPtr(-4)); } catch {}
+    var list = new List<object>();
+    EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (hMon, hdc, rect, data) => {
+      var mi = new MONITORINFOEX();
+      mi.cbSize = Marshal.SizeOf(typeof(MONITORINFOEX));
+      if (GetMonitorInfoW(hMon, ref mi)) {
+        uint dx = 96, dy = 96;
+        try { GetDpiForMonitor(hMon, 0, out dx, out dy); } catch {}
+        list.Add(new {
+          id = mi.szDevice,
+          primary = (mi.dwFlags & 1) != 0,
+          dpiScale = Math.Round(dx / 96.0, 2),
+          bounds = new { x = mi.rcMonitor.Left, y = mi.rcMonitor.Top, w = mi.rcMonitor.Right - mi.rcMonitor.Left, h = mi.rcMonitor.Bottom - mi.rcMonitor.Top },
+          workArea = new { x = mi.rcWork.Left, y = mi.rcWork.Top, w = mi.rcWork.Right - mi.rcWork.Left, h = mi.rcWork.Bottom - mi.rcWork.Top }
+        });
+      }
+      return true;
+    }, IntPtr.Zero);
+    return list;
+  }
+}`;
+
 export function queryWindowsDisplays(platform = process.platform) {
   if (platform !== 'win32') return Promise.resolve([]);
+  const csB64 = Buffer.from(WIN32_DISPLAY_CS, 'utf8').toString('base64');
   const script = [
     "$ErrorActionPreference='SilentlyContinue'",
-    'Add-Type -AssemblyName System.Windows.Forms',
-    'Add-Type -AssemblyName System.Drawing',
-    "$out = @([System.Windows.Forms.Screen]::AllScreens | ForEach-Object { $dpi = 96; try { $g = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $dpi = [Math]::Round($g.DpiX); $g.Dispose() } catch {}; [pscustomobject]@{ id=$_.DeviceName; primary=$_.Primary; dpiScale=[Math]::Round($dpi/96,2); bounds=@{x=$_.Bounds.X;y=$_.Bounds.Y;w=$_.Bounds.Width;h=$_.Bounds.Height}; workArea=@{x=$_.WorkingArea.X;y=$_.WorkingArea.Y;w=$_.WorkingArea.Width;h=$_.WorkingArea.Height} } })",
-    'ConvertTo-Json -InputObject $out -Compress',
+    `Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${csB64}')))`,
+    'ConvertTo-Json -InputObject @([KwMon]::Query()) -Compress',
   ].join('; ');
   return new Promise(resolve => {
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 4000 }, (error, stdout) => {

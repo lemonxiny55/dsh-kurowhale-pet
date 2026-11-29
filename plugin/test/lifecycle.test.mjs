@@ -253,14 +253,19 @@ test('activates cleanly under strict Cordis proxy and resolves agents via ctx.ge
       },
       get commands(){throw new Error('cannot get property "commands" without inject');},
       get agents(){throw new Error('cannot get property "agents" without inject');},
+      get app(){throw new Error('cannot get property "app" without inject');},
+      get config(){throw new Error('cannot get property "config" without inject');},
     };
-    apply(strictCtx);
+    apply(strictCtx,{copyToClipboard:async()=>true});
     await wait(30);
     assert.equal(registered?.name,'kurowhale');
     sessionHandler({id:'s-get'},{type:'turn/start',data:{}});
     const stopRes=await registered.handler({rawInput:'stop session-1'});
     assert.equal(stopRes.kind,'success');
     assert.equal(cancelled,1);
+    const diagRes=await registered.handler({rawInput:'diag'});
+    assert.equal(diagRes.kind,'success');
+    assert.match(diagRes.text,/KuroWhale Diagnostic Report/);
     await cleanup();cleanup=null;
     assert.equal(registered,null);
   }finally{if(cleanup)await cleanup();if(previous===undefined)delete process.env.DSH_HOME;else process.env.DSH_HOME=previous;await rm(temp,{recursive:true,force:true});}
